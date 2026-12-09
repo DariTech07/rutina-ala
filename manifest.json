@@ -1,0 +1,9 @@
+{
+  "name": "Rutina del Ala",
+  "short_name": "Rutina Ala",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1517",
+  "theme_color": "#0f1517",
+  "lang": "es"
+}

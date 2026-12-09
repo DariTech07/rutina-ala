@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1517">
+<title>Rutina del Ala</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: una columna estrecha tipo pizarra de vestuario; cabecera fija con pestañas por día y barra de descanso fija abajo. */
+:root{
+  --bg:#0f1517; --surface:#161e21; --surface-2:#1e282b; --line:#2b383b;
+  --fg:#e8eee9; --muted:#93a3a1; --accent:#f0c94a; --accent-ink:#1a1708;
+  --ok:#5ccb8b; --ok-ink:#0b1a12; --warn:#f0a14c; --bad:#ee6b6b;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f4f1; --surface:#ffffff; --surface-2:#e8ede9; --line:#d2dad4;
+    --fg:#15201e; --muted:#566765; --accent:#8a6a00; --accent-ink:#ffffff;
+    --ok:#1f8a4c; --ok-ink:#ffffff; --warn:#a35a00; --bad:#b42323;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f4f1; --surface:#ffffff; --surface-2:#e8ede9; --line:#d2dad4;
+  --fg:#15201e; --muted:#566765; --accent:#8a6a00; --accent-ink:#ffffff;
+  --ok:#1f8a4c; --ok-ink:#ffffff; --warn:#a35a00; --bad:#b42323;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Cabecera */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{padding-block:10px 0;display:grid;gap:8px}
+.marca{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.marca b{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+.modo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.modo-bar b{color:var(--warn);font-weight:600}
+.modo-btn{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--fg);cursor:pointer;white-space:nowrap}
+.estado{font-size:13px;color:var(--muted);text-align:right;min-width:0}
+.estado.ok{color:var(--ok)} .estado.warn{color:var(--warn)} .estado.bad{color:var(--bad)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px 9px;font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);cursor:pointer;position:relative}
+.tab[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab .hoy{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:middle}
+
+main .wrap{padding-block:18px 140px;display:grid;gap:18px}
+.eyebrow{font-family:var(--f-display);font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:700;font-size:40px;line-height:1;margin:2px 0 6px;letter-spacing:.01em;text-wrap:balance}
+.sub{margin:0;color:var(--muted);max-width:60ch}
+.dia-cab{display:grid;gap:4px}
+.controles{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.fecha{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.fecha input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
+.chip{display:inline-flex;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;border-radius:7px;padding:9px 4px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* Bloques y ejercicios */
+.grupo{display:grid;gap:10px}
+.grupo.super{border-left:2px solid var(--accent);padding-left:10px;margin-left:2px}
+.grupo .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-family:var(--f-display);font-weight:600;margin-bottom:-4px}
+.ej{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 12px 12px;display:grid;gap:10px;min-width:0}
+.ej-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.bloque{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;color:var(--accent);min-width:34px}
+.ej h2{font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.1;margin:0 0 6px;letter-spacing:.01em}
+.presc{display:flex;flex-wrap:wrap;gap:6px}
+.sug{margin:0;font-size:15px}
+.sug strong{font-family:var(--f-display);font-size:19px;font-weight:700;color:var(--accent);margin-right:6px;font-variant-numeric:tabular-nums}
+.sug .m{color:var(--muted);font-size:14px}
+.clave{margin:0;font-size:15px;color:var(--fg);opacity:.92}
+details.como summary{cursor:pointer;color:var(--muted);font-size:14px}
+details.como p{margin:6px 0 0;font-size:15px}
+.sets{display:grid;gap:6px}
+.fila{display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr)) 48px;gap:6px;align-items:center}
+.fila.cab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.fila .n{font-family:var(--f-display);font-weight:600;color:var(--muted);text-align:center}
+.fila input,.fila select{width:100%;min-width:0;height:44px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;text-align:center;font-family:var(--f-display);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums;padding:0 4px}
+.fila select{text-align-last:center;appearance:none;-webkit-appearance:none}
+.fila input::placeholder{color:var(--muted);opacity:.7}
+.chk{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:20px;color:var(--muted);cursor:pointer}
+.fila.hecha .chk{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
+.fila.hecha input,.fila.hecha select{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.pie-ej{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+.mas{background:none;border:0;color:var(--muted);font-size:14px;padding:0;min-height:40px;cursor:pointer}
+.mas[disabled]{opacity:.35;cursor:default}
+.mas[data-arm="1"]{color:var(--bad);font-weight:600}
+.mas[aria-pressed="true"]{color:var(--warn);font-weight:600}
+.chip.no{color:var(--warn);border-color:var(--warn)}
+.chip.tempo{white-space:normal}
+.sust{margin:0;font-size:14px;color:var(--warn)}
+.ej.saltada .presc,.ej.saltada .sug,.ej.saltada .clave,.ej.saltada .como{opacity:.45}
+.motivos{display:flex;flex-wrap:wrap;gap:6px}
+.motivos button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);padding:0 12px;font-size:14px;cursor:pointer}
+.motivos button[aria-checked="true"]{background:var(--warn);border-color:var(--warn);color:var(--accent-ink);font-weight:600}
+textarea.nota-ej{min-height:48px}
+.aviso-dia{margin:10px 0 0;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;font-size:15px;color:var(--fg);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+
+/* Cierre de sesión */
+.cierre{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 12px;display:grid;gap:12px}
+.cierre h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0}
+.escala{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.escala button{height:38px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--f-display);font-weight:600;font-size:16px;cursor:pointer;padding:0}
+.escala button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.aviso{margin:0;font-size:14px;color:var(--warn)}
+textarea{width:100%;min-height:72px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.btn{min-height:44px;border-radius:9px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:16px;cursor:pointer;padding:0 16px}
+.lbl{font-size:14px;color:var(--muted)}
+
+/* Historial */
+.tend{display:grid;gap:8px}
+.tend-fila{display:grid;grid-template-columns:minmax(0,1fr) auto 110px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tend-fila .v{font-family:var(--f-display);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+.tend-fila .d{font-size:13px;color:var(--muted);text-align:right}
+.tend-fila svg{width:110px;height:34px;display:block}
+.ses{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ses summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ses summary b{font-family:var(--f-display);font-size:18px;font-weight:600}
+.ses ul{margin:8px 0 0;padding-left:18px;font-size:14px;font-variant-numeric:tabular-nums}
+.vacio{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted)}
+
+/* Notas */
+.notas{display:grid;gap:14px}
+.nota{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.nota h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0 0 6px}
+.nota p,.nota li{font-size:15px;max-width:65ch}
+.nota ol,.nota ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
+.nota p{margin:6px 0}
+.pie{font-size:13px;color:var(--muted)}
+.sync-box{display:grid;gap:8px;margin-top:8px}
+.sync-row{display:flex;gap:8px;flex-wrap:wrap}
+.sync-row input{flex:1 1 200px;min-height:42px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.btn.sec{background:var(--surface-2);color:var(--fg);border:1px solid var(--line)}
+
+/* Temporizador */
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface-2);border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.timer .wrap{padding-block:8px 0;display:grid;gap:8px}
+.t-barra{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+#t-prog{height:100%;background:var(--accent);transform-origin:left;transition:transform .25s linear}
+.t-fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#t-etq{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+#t-tiempo{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.timer.fin #t-tiempo{color:var(--ok)}
+.t-btns{display:flex;gap:6px}
+.t-btns button{min-width:48px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+@media (prefers-reduced-motion: reduce){#t-prog{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="marca"><b>Rutina del Ala</b><span id="estado" class="estado" role="status">Cargando…</span></div>
+    <div class="modo-bar" id="modo-bar"></div>
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+  </div>
+</header>
+<main><div class="wrap" id="main"></div></main>
+<div class="timer" id="timer" hidden>
+  <div class="wrap">
+    <div class="t-barra"><div id="t-prog"></div></div>
+    <div class="t-fila">
+      <div style="min-width:0"><div id="t-etq">Descanso</div><div id="t-tiempo">0:00</div></div>
+      <div class="t-btns">
+        <button type="button" id="t-menos" aria-label="Quitar 15 segundos">−15</button>
+        <button type="button" id="t-mas" aria-label="Añadir 15 segundos">+15</button>
+        <button type="button" id="t-cerrar" aria-label="Cerrar descanso">✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Programa (los id son estables: el registro se guarda por id) ---------- */
+const INICIO_BLOQUE = '2026-11-10';
+const FIN_SEMANA_LESION = '2026-12-13';
+const PROGRAMA = {
+  version: 'v2.2',
+  fecha: '09/12/2026',
+  dias: {
+    miercoles_p: {
+      titulo: 'Miércoles 9', foco: 'Descarga · Tren superior y sóleo', dur: '~50-55 min', md: 'MD-3 · Sáb 12 (17:30)',
+      fechaFija: '2026-12-09',
+      aviso: 'Semana de partido con cadera (>2/10) y espinillas. Cero impacto, cero pierna pesada, cero core de psoas, cero estiramientos de cadera (hoy NO hagas el World’s Greatest Stretch) y nada al fallo (RIR 2-3 reales tras 10 días sin pesas).',
+      resumen: 'Tren superior completo adaptado (sin leg drive en banca y press militar sentado con respaldo), sóleo pesado/controlado (solo hoy para dejar 72 h antes del partido), curl femoral condicional si la cadera va a 0/10, cuello, agarre sentado e isométrico analgésico de psoas.',
+      ejercicios: [
+        {id:'iso_psoas', b:'A', nombre:'Isométrico analgésico de psoas', series:4, reps:'30 s', repsMin:30, repsMax:30, meta:'seg', desc:30, campos:['seg'],
+          clave:'Cadera derecha. Sentado en un banco un poco alto (ángulo de cadera algo más abierto de 90° para no pinzar la ingle), empuja suavemente el muslo hacia arriba contra tu mano sin mover la pierna (20-30 % de esfuerzo). Dolor estrictamente ≤ 2/10 y al soltar debe quedar igual o más calmada; si molesta más, para.',
+          como:'Siéntate cerca del borde de un banco alto con el pie derecho apoyado ligeramente retrasado para no cerrar demasiado la cadera. Coloca una o ambas manos justo encima de la rodilla derecha y haz una presión suave hacia arriba mientras la mano bloquea el movimiento durante 30 s.'},
+        {id:'banca_sin_legdrive', b:'B1', nombre:'Press banca sin leg drive', series:3, reps:'5', repsMin:5, repsMax:5, rir:3, rirTxt:'2-3', tempo:'2-1-X-0', desc:75, sup:'B2', campos:['kg','reps','rir'], inc:2.5, inicio:65,
+          clave:'Pies elevados encima del banco (o apoyados y completamente relajados, sin empujar con las piernas ni forzar el arco lumbar). Pausa real de 1 s en el pecho. Tras 10 días parado, empieza prudente (~10 % menos que tu banca normal) y quédate en RIR 2-3 reales.'},
+        {id:'remo_pecho', b:'B2', nombre:'Remo con pecho apoyado', series:3, reps:'8', repsMin:8, repsMax:8, rir:3, rirTxt:'2-3', tempo:'2-0-1-1', desc:75, sup:'B1', campos:['kg','reps','rir'], inc:2.5, inicio:null,
+          clave:'Pecho pegado al apoyo para descargar por completo la cadera y la lumbar. Si la máquina está ocupada, en banco inclinado a 30° boca abajo con mancuernas. RIR 2-3 cómodos.'},
+        {id:'press_militar_sent', b:'C1', nombre:'Press militar sentado con respaldo', series:3, reps:'8', repsMin:8, repsMax:8, rir:3, rirTxt:'2-3', tempo:'2-0-X-0', desc:60, sup:'C2', campos:['kg','reps','rir'], unidad:'kg/mano', inc:2, inicio:14,
+          clave:'Con mancuernas, banco con respaldo a 75-85°, espalda apoyada sin arquear la lumbar y pies relajados en el suelo. Codos ligeramente adelantados (~30°, no abiertos del todo) para cuidar el supraespinoso. Como no lo habías hecho antes, prioriza control y RIR 2-3.'},
+        {id:'dominada_lastre', b:'C2', nombre:'Dominada estricta (sin lastre o suave)', series:3, reps:'5', repsMin:5, repsMax:5, rir:3, rirTxt:'2-3', tempo:'2-0-X-0', desc:75, sup:'C1', campos:['kg','reps','rir'], unidad:'kg lastre', inc:1.25, inicio:0,
+          sugLocal:{kg:0, txt:'peso corporal o +5 kg tras 10 días sin pesas (RIR 2-3 reales)'},
+          clave:'Tras 10 días sin pesas, hazlas con peso corporal (0 kg) o lastre muy suave (+5 kg) para no llegar con agujetas al sábado. Piernas estiradas o cruzadas atrás relajadas, NUNCA encogiendo rodillas hacia el pecho ni con balanceo. Si al colgarte tira la ingle, cámbialo por jalón al pecho sentado y apúntalo en nota.'},
+        {id:'soleo', b:'D1', nombre:'Sóleo sentado', series:3, reps:'10', repsMin:10, repsMax:10, rir:2, tempo:'3-1-1-0', desc:45, sup:'D2', campos:['kg','reps','rir'], inc:5, inicio:null,
+          clave:'SOLO hoy miércoles (72 h de margen antes del partido). Baja en 3 s, pausa real de 1 s ABAJO con el talón al fondo y sube en 1 s sin parar arriba. RIR 2 (no al límite esta semana) para estimular el sóleo por las espinillas sin agujetas el sábado.'},
+        {id:'curl_fem', b:'D2', nombre:'Curl femoral sentado (solo si cadera 0/10)', series:2, reps:'10', repsMin:10, repsMax:10, rir:3, tempo:'2-0-1-1', desc:60, sup:'D1', campos:['kg','reps','rir'], inc:2.5, inicio:null,
+          clave:'Opcional hoy: solo si la cara anterior de la cadera va a 0/10 (sin pinchazo ni presión molesta del rodillo). Es más seguro que el puente de glúteo porque no extiende la cadera. Carga muy controlada (RIR 3). Si notas la más mínima molestia en cadera/ingle, para y márcalo como «No lo he hecho · Molestia».'},
+        {id:'cuello', b:'E1', nombre:'Cuello isométrico sentado', series:2, reps:'15 s × 4 direcciones', repsMin:15, repsMax:15, meta:'seg', desc:30, sup:'E2', campos:['seg'],
+          clave:'Sentado en un banco para no cargar piernas ni cadera. Con toalla, al 80 % de esfuerzo, 15 s de frente, por detrás, izquierda y derecha sin mover la cabeza.',
+          como:'Pasa la toalla por donde empuja la cabeza y tira en sentido contrario con las manos. Frente: extremos hacia atrás. Nuca: extremos hacia delante. Cada lado: tira hacia el lado opuesto.'},
+        {id:'pinza', b:'E2', nombre:'Pinza con discos sentado', series:2, reps:'20 s/mano', repsMin:20, repsMax:20, meta:'seg', desc:45, sup:'E1', campos:['kg','seg'], unidad:'kg total', inc:2.5, inicio:20,
+          clave:'Sentado en el borde de un banco (sin pasear pesos). Empieza por la izquierda. Solo hoy miércoles para llegar con las manos frescas al sábado. Si vas justo de tiempo, se puede quitar.'}
+      ]
+    },
+    jueves_p: {
+      titulo: 'Jueves 10', foco: 'Tono ligero · Hombro y cuello', dur: '~30-35 min', md: 'MD-2 · Sáb 12 (17:30)',
+      fechaFija: '2026-12-10',
+      aviso: 'Sesión corta y ligera a 48 h del partido. Sin sóleo ni pierna, sin agarre y todo a RIR 3 sobrado para mantener tono sin fatiga del sistema nervioso. Mañana viernes: CERO pesas.',
+      resumen: 'Isométrico analgésico suave de psoas, recordatorio ligero de empuje/tracción superior, rotadores externos para los placajes, deltoides sentado y cuello.',
+      ejercicios: [
+        {id:'iso_psoas', b:'A', nombre:'Isométrico analgésico de psoas', series:4, reps:'30 s', repsMin:30, repsMax:30, meta:'seg', desc:30, campos:['seg'],
+          clave:'Cadera derecha. Mismo protocolo suave que ayer: sentado algo alto (<90° de cadera), empuje suave del muslo contra la mano (20-30 %), dolor ≤ 2/10. Úsalo también para notar si la cadera va más tranquila que ayer.'},
+        {id:'press_incl', b:'B1', nombre:'Press inclinado con mancuernas a 30°', series:2, reps:'6', repsMin:6, repsMax:6, rir:3, tempo:'2-0-X-0', desc:60, sup:'B2', campos:['kg','reps','rir'], unidad:'kg/mano', inc:2, inicio:26,
+          clave:'Pies relajados en el suelo, sin leg drive ni arquear la lumbar. Solo 2 series muy frescas (RIR 3 real) para mantener tono.'},
+        {id:'remo_mancuerna', b:'B2', nombre:'Remo con mancuerna apoyado', series:2, reps:'8/lado', repsMin:8, repsMax:8, rir:3, tempo:'1-0-X-1', desc:60, sup:'B1', campos:['kg','reps','rir'], inc:2, inicio:26,
+          clave:'Apoya rodilla y mano en banco plano, o hazlo boca abajo en banco inclinado a 30° con dos mancuernas si apoyarte a una rodilla tensa la cadera derecha. Empieza por la izquierda; RIR 3 sobrado.'},
+        {id:'rot_ext', b:'C1', nombre:'Rotación externa con goma', series:3, reps:'15/brazo', repsMin:15, repsMax:15, tempo:'2-0-1-1', desc:30, sup:'C2', campos:['reps'],
+          clave:'Por tu supraespinoso y los placajes del sábado: sentado o de pie relajado, codo pegado al costado con toalla enrollada, gira el antebrazo hacia fuera sin mover el codo.'},
+        {id:'laterales', b:'C2', nombre:'Elevación lateral sentado', series:2, reps:'12', repsMin:12, repsMax:12, rir:3, rirTxt:'2-3', tempo:'2-0-1-1', desc:45, sup:'C1', campos:['kg','reps','rir'], unidad:'kg/mano', inc:1, inicio:8,
+          clave:'Sentado en banco con respaldo casi recto para evitar balanceos y no tensar la cadera. Sube controlado hasta la altura del hombro.'},
+        {id:'cuello', b:'D', nombre:'Cuello isométrico sentado', series:2, reps:'15 s × 4 direcciones', repsMin:15, repsMax:15, meta:'seg', desc:30, campos:['seg'],
+          clave:'Sentado con toalla, al 75-80 % (sin exprimir al máximo a 48 h del partido). 15 s por dirección sin mover la cabeza.',
+          como:'Pasa la toalla por donde empuja la cabeza y tira en sentido contrario con las manos. Frente: extremos hacia atrás. Nuca: extremos hacia delante. Cada lado: tira hacia el lado opuesto.'}
+      ]
+    },
+    martes: {
+      titulo: 'Martes', foco: 'Fuerza', dur: '~75 min',
+      resumen: 'Fuerza máxima de pierna, banca y tracción, más prevención de isquios, aductores y espinillas. Es el día más lejos del partido. La prevención va justo después de la sentadilla para que no se caiga por falta de tiempo. Si vas justo, quita la 4.ª serie de D1 y D2. Con solo 1 hora, además: rumano a 2 series (con el cuello en los descansos) y sin granjero.',
+      ejercicios: [
+        {id:'salto_cajon', b:'A', nombre:'Salto al cajón', series:3, reps:'3', repsMin:3, repsMax:3, tempo:'reset', desc:60, campos:['reps'], altEsp:'lanz_atras',
+          clave:'Hazlo entre las aproximaciones de la sentadilla para ganar tiempo. Cajón en el que aterrices en cuarto de sentadilla, y baja andando, nunca saltando (espinillas).'},
+        {id:'sentadilla', b:'B', nombre:'Sentadilla trasera · barra alta', series:4, reps:'4', repsMin:4, repsMax:4, rir:2, tempo:'2-0-X-0', desc:180, campos:['kg','reps','rir'], inc:2.5, inicio:75,
+          clave:'Dentro de la jaula con las barras de seguridad puestas (Notas › Entrenar solo). Si las rodillas se cierran al subir, esa es la última serie con ese peso.'},
+        // Semanas desplazadas una (v2.1): la semana 1 no se hicieron, así que la carga inicial dura hasta la 3.
+        {id:'nordico', b:'C1', nombre:'Nórdico', tempo:'bajada máx.', desc:45, sup:'C2', campos:['reps'],
+          semanas:[{hasta:3, series:2, reps:'3', repsMin:3, repsMax:3}, {hasta:5, series:3, reps:'3-4', repsMin:3, repsMax:4}, {series:2, reps:'3-4', repsMin:3, repsMax:4}],
+          clave:'Hasta la semana 3: 2 × 3 (la primera vez, con recorrido parcial). Semanas 4-5: 3 × 3-4. Desde la 6.ª, 2 × 3-4 de mantenimiento. Frena lo más lento que puedas y, cuando ya no aguantes, cae sobre las manos y empuja para volver.',
+          como:'Te vale la máquina de abdominales en la que enganchas los talones si es un GHD (acolchado para los muslos y rodillos detrás): de rodillas sobre el acolchado o justo detrás, talones bajo los rodillos y el cuerpo recto de rodillas a cabeza. Si no queda estable, barra en el suelo con 80 kg o más: rodillas sobre una toalla doblada y talones enganchados por debajo de la barra, con otra toalla encima de los tobillos.'},
+        {id:'copenhague', b:'C2', nombre:'Copenhague corta', tempo:'2-0-1-0', desc:45, sup:'C3', campos:['reps'],
+          semanas:[{hasta:3, series:1, reps:'5/lado', repsMin:5, repsMax:5}, {series:2, reps:'6-8/lado', repsMin:6, repsMax:8}],
+          clave:'Hasta la semana 3: una serie de 5 por lado. Desde la 4.ª: dos de 6-8.',
+          como:'De lado, con el antebrazo en el suelo y la rodilla de arriba apoyada en un banco. Sube la cadera hasta alinear el cuerpo, lleva la pierna de abajo hasta el banco y baja en 2 s. Más adelante, apoya el tobillo en vez de la rodilla.'},
+        {id:'soleo', b:'C3', nombre:'Sóleo sentado', series:3, reps:'10', repsMin:10, repsMax:10, rir:1, tempo:'3-1-1-0', desc:45, sup:'C1', campos:['kg','reps','rir'], inc:5, inicio:null,
+          clave:'La pausa va abajo, no arriba: baja en 3 s, quédate 1 s con el talón lo más bajo posible y sube en 1 s, sin parar arriba. Abajo quitas el rebote del tendón de Aquiles y el sóleo tiene que arrancar desde estirado, que es lo que buscas para las espinillas. Es la base del plan para ellas.'},
+        {id:'banca_pausa', b:'D1', nombre:'Press banca pausado', series:4, reps:'4', repsMin:4, repsMax:4, rir:2, tempo:'2-1-X-0', desc:90, sup:'D2', campos:['kg','reps','rir'], inc:2.5, inicio:72.5,
+          clave:'1 s de pausa real con la barra quieta en el pecho. Banco dentro de la jaula con seguros; si no hay jaula libre, sin cierres en la barra.'},
+        {id:'dominada_lastre', b:'D2', nombre:'Dominada lastrada', series:4, reps:'4', repsMin:4, repsMax:4, rir:2, tempo:'2-0-X-0', desc:90, sup:'D1', campos:['kg','reps','rir'], unidad:'kg lastre', inc:1.25, inicio:15,
+          clave:'Desde brazos estirados del todo. Alterna cada semana agarre prono y neutro. RIR 2 de verdad: nada de fallo.'},
+        {id:'rdl', b:'E1', nombre:'Peso muerto rumano', series:3, reps:'6', repsMin:6, repsMax:6, rir:2, rirTxt:'2-3', tempo:'2-0-X-0', desc:45, sup:'E2', campos:['kg','reps','rir'], inc:2.5, inicio:90,
+          clave:'Sin pausa abajo y sin bajada lenta: mañana corres. Doble prono sin straps; straps en la última serie si el agarre cede antes que los isquios o si tienes las yemas abiertas. El cuello va en los descansos.'},
+        {id:'cuello', b:'E2', nombre:'Cuello isométrico', series:2, reps:'15 s × 4 direcciones', repsMin:15, repsMax:15, meta:'seg', desc:45, sup:'E1', campos:['seg'],
+          clave:'En los descansos del rumano. Esfuerzo del 80-90 %: empuja fuerte sin mover la cabeza, 15 s de frente, por detrás, a la izquierda y a la derecha. Apunta los segundos por dirección.',
+          como:'Con una toalla, que se hace menos raro que con la mano. La toalla va donde empuja la cabeza y las manos tiran al revés. En la frente, con los extremos por detrás de la cabeza, tiras hacia atrás y el cuello empuja hacia delante. En la nuca, con los extremos delante, tiras hacia delante. En cada lado, tiras hacia el otro lado. La cabeza no se mueve. Si se te queda corto, tumbado en un banco con un disco de 2,5-5 kg sobre la frente (con la toalla), 10-15 reps lentas.'},
+        {id:'granjero', b:'F', nombre:'Paseo del granjero', series:3, reps:'30 m', repsMin:30, repsMax:30, meta:'m', desc:90, campos:['kg','m'], unidad:'kg/mano', inc:2, inicio:34,
+          clave:'Con mancuernas normales: las pesas rusas se quedan en 24 kg. Sin straps. Cuando la izquierda empiece a abrirse, aguanta 5 m más y suelta: ese es tu peso límite.'}
+      ]
+    },
+    jueves: {
+      titulo: 'Jueves', foco: 'Potencia y velocidad', dur: '~70 min',
+      resumen: 'Potencia y aceleración con poco volumen: todo rápido y nunca al fallo. Además, espinillas, agarre y cuello.',
+      ejercicios: [
+        {id:'trapbar', b:'A1', nombre:'Peso muerto trap bar', series:4, reps:'3', repsMin:3, repsMax:3, rir:3, tempo:'máx. velocidad', desc:120, sup:'A2', campos:['kg','reps','rir'], inc:2.5, inicio:115,
+          clave:'Cada rep a la máxima velocidad. Si la 3.ª sale lenta, no subas la semana siguiente. Los 2 min antes de saltar no son para descansar más: son para que el salto aproveche la potenciación.'},
+        {id:'cmj', b:'A2', nombre:'Salto vertical máximo', series:4, reps:'3', repsMin:3, repsMax:3, tempo:'reset 3 s', desc:120, sup:'A1', campos:['reps'], altEsp:'lanz_atras',
+          clave:'Con las espinillas a 0-1: CMJ en el suelo tocando una marca alta. Con 2 o más: salta al cajón y baja andando. Cada salto es un intento máximo.'},
+        {id:'trineo', b:'B', nombre:'Empuje de trineo', series:5, reps:'15 m', meta:'seg', desc:120, campos:['kg','seg'], altEsp:'lanz_rodillas',
+          clave:'Pesado: carga con la que hagas los 15 m en 5-7 s. Apunta el tiempo. Si la zancada se vuelve corta y lenta, sobra peso.',
+          como:'Cuerpo a unos 45°, brazos estirados en los postes altos y pasos cortos y potentes, empujando hasta estirar la pierna de atrás. Es la postura de tus primeros pasos con balón.'},
+        {id:'landmine', b:'C1', nombre:'Press landmine a una mano, de pie', series:3, reps:'6/lado', repsMin:6, repsMax:6, rir:2, tempo:'2-0-X-0', desc:60, sup:'C2', campos:['kg','reps','rir'], unidad:'kg discos', inc:2.5, inicio:22.5,
+          clave:'Pie contrario adelantado y glúteo apretado; empuja en diagonal hacia arriba y adelante.'},
+        {id:'remo_mancuerna', b:'C2', nombre:'Remo con mancuerna a una mano', series:3, reps:'8/lado', repsMin:8, repsMax:8, rir:2, tempo:'1-0-X-1', desc:60, sup:'C1', campos:['kg','reps','rir'], inc:2, inicio:30,
+          clave:'Sin straps. Empieza por la izquierda; la derecha no hace más reps que la izquierda.'},
+        {id:'step_up', b:'D', nombre:'Subida al cajón con mancuernas', series:3, reps:'6/pierna', repsMin:6, repsMax:6, rir:2, tempo:'2-0-X-0', desc:60, campos:['kg','reps','rir'], unidad:'kg/mano', inc:2, inicio:16,
+          porVariante:{sabado:{series:2, reps:'5/pierna', repsMin:5, repsMax:5, rir:3}},
+          clave:'Cajón a la altura de la rodilla. La pierna de abajo solo apoya la punta, no empuja. Si juegas el sábado, 2 × 5 con RIR 3.'},
+        {id:'gemelo_pie', b:'E1', nombre:'Gemelo de pie a una pierna', series:3, reps:'10/pierna', repsMin:10, repsMax:10, rir:1, tempo:'2-1-1-0', desc:45, sup:'E2', campos:['kg','reps','rir'], inc:2, inicio:null,
+          clave:'En un escalón, rodilla estirada, mancuerna en la mano del mismo lado. 1 s abajo en estiramiento, sin rebote.'},
+        {id:'tibial', b:'E2', nombre:'Elevación de tibial anterior', series:3, reps:'15-20', repsMin:15, repsMax:20, desc:45, sup:'E1', campos:['reps'],
+          clave:'También va por las espinillas.',
+          como:'De espaldas a la pared, con los talones a unos 30 cm: sube las puntas al máximo y baja lento. Cuando pases de 20 sin esfuerzo, siéntate en un banco con una mancuerna sujeta entre los pies.'},
+        {id:'rueda', b:'F1', nombre:'Rueda abdominal', series:3, reps:'8', repsMin:8, repsMax:8, tempo:'3-0-1-0', desc:30, sup:'F2', campos:['reps'],
+          clave:'Llega tan lejos como puedas sin que se hunda la lumbar.'},
+        {id:'pinza', b:'F2', nombre:'Pinza con discos', series:3, reps:'20 s/mano', repsMin:20, repsMax:20, meta:'seg', desc:60, sup:'F1', campos:['kg','seg'], unidad:'kg total', inc:2.5, inicio:20,
+          clave:'Empieza por la izquierda. Discos de cara lisa: no te castiga las yemas.',
+          como:'Dos discos juntos con la cara lisa hacia fuera, cogidos en pinza (dedos a un lado y pulgar al otro), con el brazo estirado al costado.'},
+        {id:'cuello', b:'G', nombre:'Cuello isométrico', series:2, reps:'15 s × 4 direcciones', repsMin:15, repsMax:15, meta:'seg', desc:30, campos:['seg'],
+          clave:'Esfuerzo del 80-90 %: empuja fuerte sin mover la cabeza, 15 s de frente, por detrás, a la izquierda y a la derecha. Apunta los segundos por dirección.',
+          como:'Con una toalla. La toalla va donde empuja la cabeza y las manos tiran al revés. En la frente, con los extremos por detrás de la cabeza, tiras hacia atrás y el cuello empuja hacia delante. En la nuca, con los extremos delante, tiras hacia delante. En cada lado, tiras hacia el otro lado. La cabeza no se mueve.'}
+      ]
+    },
+    viernes: {
+      titulo: 'Viernes', foco: 'Activación y torso', dur: '',
+      resumen: '',
+      ejercicios: [
+        {id:'lanz_rot', b:'A', nombre:'Lanzamiento rotacional de balón medicinal', series:3, reps:'3/lado', repsMin:3, repsMax:3, desc:45, campos:['kg','reps'], unidad:'kg balón', inicio:5,
+          clave:'De lado a la pared, a 1 m. El giro sale de la cadera de atrás, con los brazos casi rectos. Cada lanzamiento desde parado.'},
+        {id:'salto_cajon', b:'B', nombre:'Salto al cajón', series:2, reps:'3', repsMin:3, repsMax:3, tempo:'reset', desc:60, campos:['reps'], altEsp:'lanz_atras',
+          clave:'Activación: pocos saltos, todos máximos y sin fatiga. Baja andando.'},
+        {id:'press_incl', b:'C1', nombre:'Press inclinado con mancuernas a 30°', series:3, reps:'6-8', repsMin:6, repsMax:8, rir:2, tempo:'2-0-X-0', desc:75, sup:'C2', campos:['kg','reps','rir'], unidad:'kg/mano', inc:2, inicio:30,
+          porVariante:{sabado:{reps:'5', repsMin:5, repsMax:5, rir:3}},
+          clave:'Si juegas mañana, 3 × 5 con RIR 3: es para activar, no para cansar.'},
+        {id:'remo_pecho', b:'C2', nombre:'Remo con pecho apoyado', series:3, reps:'8-10', repsMin:8, repsMax:10, rir:2, tempo:'2-0-1-1', desc:75, sup:'C1', campos:['kg','reps','rir'], inc:2.5, inicio:null,
+          porVariante:{sabado:{reps:'6', repsMin:6, repsMax:6, rir:3}},
+          clave:'Si la máquina está ocupada, en banco inclinado boca abajo con mancuernas.'},
+        {id:'dominada_expl', b:'D', nombre:'Dominada explosiva', series:3, reps:'5', repsMin:5, repsMax:5, desc:90, campos:['reps'],
+          porVariante:{sabado:{series:2, reps:'4', repsMin:4, repsMax:4}},
+          clave:'Sin lastre. Corta la serie en cuanto una rep salga más lenta que la anterior.'},
+        {id:'toalla', b:'E', nombre:'Colgado de toalla o barra', series:2, reps:'máx. − 3 s', meta:'seg', desc:60, variantes:['domingo','libre'], campos:['seg'],
+          clave:'Para 3 s antes de que se te abra la mano. Con las yemas bien, con toalla; si las tienes abiertas, de la barra normal. Si juegas mañana no se hace: el agarre lo necesitas en el partido.',
+          como:'Dos toallas pasadas por la barra de dominadas, una en cada mano, con los brazos estirados.'},
+        {id:'laterales', b:'F1', nombre:'Elevación lateral con mancuernas', series:2, reps:'12-15', repsMin:12, repsMax:15, rir:1, tempo:'2-0-1-1', desc:30, sup:'F2', campos:['kg','reps','rir'], unidad:'kg/mano', inc:1, inicio:8,
+          clave:'Sube hasta la altura del hombro. Si no hay mancuerna de 1 kg más, usa la siguiente que haya.'},
+        {id:'rot_ext', b:'F2', nombre:'Rotación externa con goma', series:2, reps:'15/brazo', repsMin:15, repsMax:15, tempo:'2-0-1-1', desc:45, sup:'F1', campos:['reps'],
+          clave:'Por tu supraespinoso y los placajes: codo pegado al costado con una toalla enrollada, gira el antebrazo hacia fuera sin mover el codo.'},
+        {id:'fondos', b:'G', nombre:'Fondos en paralelas', series:3, reps:'8', repsMin:8, repsMax:8, rir:2, tempo:'2-0-X-0', desc:75, variantes:['domingo','libre'], campos:['kg','reps','rir'], unidad:'kg lastre', inc:2.5, inicio:0,
+          clave:'Solo si no juegas mañana. Algo inclinado hacia delante; baja hasta que el hombro quede a la altura del codo, sin forzar más.'},
+        {id:'bulgara', b:'H1', nombre:'Sentadilla búlgara', series:3, reps:'8/pierna', repsMin:8, repsMax:8, rir:2, tempo:'2-0-X-0', desc:60, sup:'H2', variantes:['libre'], campos:['kg','reps','rir'], unidad:'kg/mano', inc:2, inicio:16,
+          clave:'Solo sin partido. Si molesta la piel bajo el dedo gordo del pie de atrás, apoya el empeine en el banco.'},
+        {id:'curl_fem', b:'H2', nombre:'Curl femoral sentado', series:3, reps:'10', repsMin:10, repsMax:10, rir:1, rirTxt:'1-2', tempo:'3-0-1-1', desc:60, sup:'H1', variantes:['libre'], campos:['kg','reps','rir'], inc:2.5, inicio:null,
+          clave:'Solo sin partido. Bajada en 3 s.'}
+      ]
+    }
+  }
+};
+const VARIANTES = [
+  {id:'sabado', txt:'Juego el sábado', md:'MD-1', dur:'~35 min', res:'Partido mañana: activación y torso con RIR de sobra, sin pierna pesada y sin agarre.'},
+  {id:'domingo', txt:'Juego el domingo', md:'MD-2', dur:'~50 min', res:'Juegas el domingo por la mañana: activación y torso completo, con agarre y fondos.'},
+  {id:'libre', txt:'Sin partido', md:'sin partido', dur:'~65 min', res:'Sin partido este fin de semana: torso, agarre y fondos, más pierna a una pierna y curl femoral.'}
+];
+/* Sustitutos sin impacto: con espinillas ≥ ALT_UMBRAL en la sesión anterior (últimos 7 días), un ejercicio con
+   altEsp se cambia por este. Definición completa e id propio; del original solo se heredan b, sup, series y,
+   si el sustituto no lo fija, desc. */
+const ALT_UMBRAL = 4;
+const SUSTITUTOS = {
+  lanz_atras: {id:'lanz_atras', nombre:'Lanzamiento atrás por encima de la cabeza', reps:'3', repsMin:3, repsMax:3, campos:['kg','reps'], unidad:'kg balón', inicio:4,
+    clave:'Balón de 4-6 kg, con sitio detrás (la pista del trineo). Desde media sentadilla con el balón entre las piernas, extiende caderas y rodillas de golpe y lánzalo hacia atrás por encima de la cabeza, alto y lejos. Acabas de puntillas, sin despegar del suelo.'},
+  lanz_rodillas: {id:'lanz_rodillas', nombre:'Lanzamiento de rodillas hacia delante', reps:'3', repsMin:3, repsMax:3, desc:60, campos:['kg','reps'], unidad:'kg balón', inicio:4,
+    clave:'De rodillas sobre una esterilla, con un balón de 3-5 kg y los brazos estirados. Siéntate sobre los talones y lanza hacia delante y arriba empujando la cadera: es la extensión de cadera del sprint, sin impacto. Cada lanzamiento, máximo.'}
+};
+/* Ajustes del entrenador: fijan el peso sugerido de un ejercicio hasta que se apunte una sesión con fecha
+   igual o posterior a `desde`. A partir de ahí manda otra vez la regla automática. */
+const AJUSTES = {
+  banca_pausa:     {kg:72.5, desde:'2026-11-11', txt:'ajustado: con 75 te quedaste en RIR 1; busca 4 × 4 con RIR 2'},
+  dominada_lastre: {kg:10,   desde:'2026-11-11', txt:'ajustado: con +15 llegaste al fallo; busca RIR 2'},
+  granjero:        {kg:32,   desde:'2026-11-11', txt:'ajustado: con mancuernas normales'},
+  // Revisión del 19/11 con la sesión del 13/11 (jueves hecho en viernes).
+  trapbar:         {kg:140,  desde:'2026-11-14', txt:'ajustado: con 135 te sobraron RIR 4 y 3; las 4 series con 140, todas rápidas'},
+  step_up:         {kg:18,   desde:'2026-11-14', txt:'ajustado: con 16 ibas a RIR 3'},
+  gemelo_pie:      {kg:10,   desde:'2026-11-14', txt:'ajustado: con 8 ibas a RIR 2 y el objetivo es 1'},
+  lanz_rodillas:   {kg:9,    desde:'2026-11-14', txt:'ajustado: con 7 te parecía poco'}
+};
+const DIAS_POR_MODO = {
+  lesion: ['miercoles_p','jueves_p'],
+  normal: ['martes','jueves','viernes']
+};
+const TODOS_DIAS = Object.keys(PROGRAMA.dias);
+const ETIQ = {kg:'kg', reps:'reps', rir:'RIR', seg:'seg', m:'m'};
+const NOMBRES = {};
+for (const d of TODOS_DIAS) for (const e of PROGRAMA.dias[d].ejercicios) if (!NOMBRES[e.id]) NOMBRES[e.id] = e.nombre;
+for (const k in SUSTITUTOS) NOMBRES[k] = SUSTITUTOS[k].nombre;
+// Definición de un id para el historial (incluye sustitutos y adaptación).
+function defDe(id){
+  for (const d of TODOS_DIAS){ const e = PROGRAMA.dias[d].ejercicios.find(x => x.id === id); if (e) return e; }
+  return SUSTITUTOS[id] || {id, campos:['kg','reps'], nombre:id};
+}
+
+/* ---------- Utilidades ---------- */
+const LS = {
+  get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0,2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'dataset') Object.assign(el.dataset, v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids.flat()){
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function hoyISO(){ return iso(new Date()); }
+function parseISO(s){ const p = String(s).split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function semanaBloque(fecha){ const diff = Math.round((parseISO(fecha) - parseISO(INICIO_BLOQUE)) / 86400000); return Math.max(1, Math.floor(diff/7) + 1); }
+function num(s){ if (s == null) return null; const t = String(s).trim().replace(',', '.'); if (t === '') return null; const n = Number(t); return Number.isFinite(n) ? n : null; }
+function fmt(n){ if (n == null) return ''; return String(Math.round(n*100)/100).replace('.', ','); }
+function redondea(n){ return Math.round(n*4)/4; }
+function fechaCorta(s){ try{ return parseISO(s).toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'}); }catch(e){ return s; } }
+function hora(){ const d = new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function clon(o){ return JSON.parse(JSON.stringify(o)); }
+/* El día de entreno cambia a las 5:00: lo que apuntes de madrugada cuenta para la sesión de la noche anterior. */
+function baseEntreno(){ const b = new Date(Date.now() - 5*3600000); return new Date(b.getFullYear(), b.getMonth(), b.getDate()); }
+function modoPorDefecto(){
+  const guardado = LS.get('rutina-modo');
+  if (guardado === 'lesion' || guardado === 'normal') return guardado;
+  return hoyISO() <= FIN_SEMANA_LESION ? 'lesion' : 'normal';
+}
+function diasActivos(){ return DIAS_POR_MODO[S.modo] || DIAS_POR_MODO.normal; }
+function vistasActivas(){ return diasActivos().concat(['historial','notas']); }
+function esDia(v){ return TODOS_DIAS.includes(v); }
+function diaConVariante(d){ return d === 'jueves' || d === 'viernes'; }
+function diaPorDefecto(){
+  if (S.modo === 'lesion'){
+    const h = hoyISO();
+    if (h >= '2026-12-10') return 'jueves_p';
+    return 'miercoles_p';
+  }
+  return ({1:'martes',2:'martes',3:'jueves',4:'jueves',5:'viernes'})[baseEntreno().getDay()] || 'martes';
+}
+const NUM_DIA = {martes:2, miercoles_p:3, jueves:4, jueves_p:4, viernes:5};
+function fechaPara(dia){
+  const def = PROGRAMA.dias[dia];
+  if (def && def.fechaFija && hoyISO() <= FIN_SEMANA_LESION) return def.fechaFija;
+  // Hoy si toca ese día; si tocó ayer, ayer (para rellenar la sesión de anoche); si no, el próximo.
+  const d = baseEntreno(), w = d.getDay(), obj = NUM_DIA[dia];
+  if (obj == null || w === obj) return iso(d);
+  if ((w + 6) % 7 === obj){ d.setDate(d.getDate() - 1); return iso(d); }
+  d.setDate(d.getDate() + ((obj - w + 7) % 7)); return iso(d);
+}
+function descTxt(ex){
+  const s = ex.desc; let t = s >= 60 ? (fmt(s/60) + ' min') : (s + ' s');
+  return ex.sup ? (t + ' → ' + ex.sup) : t;
+}
+function metaDe(ex){ return ex.meta || (ex.campos.includes('reps') ? 'reps' : ex.campos.includes('seg') ? 'seg' : 'm'); }
+function unidadMeta(m){ return m === 'seg' ? ' s' : m === 'm' ? ' m' : ''; }
+
+/* ---------- Estado ---------- */
+const S = {
+  modo: modoPorDefecto(),
+  vista: null, dia: 'miercoles_p', fecha: hoyISO(),
+  variante: LS.get('rutina-variante') || 'sabado',
+  ses: {series:{}, ejercicios:{}, espinillas:null, cadera:null, notas:''},
+  sesiones: [], db: null, ghToken: LS.get('rutina-gh-token') || '', ghSha: null, ghMap: {},
+  dbEstado: 'cargando', cargadoDb: false, sucio: false,
+  ejs: [], sug: {}
+};
+function docId(){ return S.fecha + '_' + S.dia; }
+function rirDe(ex){ return (ex.rirVar && ex.rirVar[S.variante] != null) ? ex.rirVar[S.variante] : (ex.rir != null ? ex.rir : null); }
+function resolver(ex){
+  let r = ex;
+  if (ex.semanas){
+    const w = semanaBloque(S.fecha);
+    r = Object.assign({}, r, ex.semanas.find(f => f.hasta == null || w <= f.hasta));
+  }
+  if (ex.porVariante && ex.porVariante[S.variante]) r = Object.assign({}, r, ex.porVariante[S.variante], {varAplicada: true});
+  const prev = sesionEspPrevia();
+  if (ex.altEsp && prev && prev.espinillas >= ALT_UMBRAL){
+    const s = SUSTITUTOS[ex.altEsp];
+    r = Object.assign({}, s, {b: r.b, sup: r.sup, series: r.series, sustituye: r.nombre}, s.desc == null ? {desc: r.desc} : null);
+  }
+  return r;
+}
+// La sesión anterior a la fecha abierta (últimos 7 días) que tenga apuntadas las espinillas.
+function sesionEspPrevia(){
+  const desde = iso(new Date(parseISO(S.fecha).getTime() - 7*86400000));
+  return S.sesiones.find(s => s.fecha < S.fecha && s.fecha >= desde && s.espinillas != null) || null;
+}
+function ejerciciosDe(dia){
+  return PROGRAMA.dias[dia].ejercicios
+    .filter(e => !e.variantes || e.variantes.includes(S.variante))
+    .map(resolver);
+}
+function varianteActual(){ return VARIANTES.find(v => v.id === S.variante) || VARIANTES[0]; }
+
+/* ---------- Sesión: carga y guardado ---------- */
+function cargarSesion(){
+  const id = docId();
+  const remota = S.sesiones.find(s => s.id === id);
+  const borrador = LS.get('rutina-borrador-' + id);
+  let base = null;
+  if (borrador && (!remota || String(borrador.actualizado||'') > String(remota.actualizado||''))) base = borrador;
+  else if (remota) base = remota;
+  S.ses = base ? clon({series: base.series || {}, ejercicios: base.ejercicios || {}, espinillas: base.espinillas != null ? base.espinillas : null, cadera: base.cadera != null ? base.cadera : null, notas: base.notas || ''})
+               : {series:{}, ejercicios:{}, espinillas:null, cadera:null, notas:''};
+  if (base && base.variante && diaConVariante(S.dia)) S.variante = base.variante;
+  S.sucio = false;
+}
+function payload(){
+  return {
+    fecha: S.fecha, dia: S.dia, variante: diaConVariante(S.dia) ? S.variante : null,
+    programa: PROGRAMA.version, semana: semanaBloque(S.fecha),
+    series: S.ses.series, ejercicios: S.ses.ejercicios, espinillas: S.ses.espinillas, cadera: S.ses.cadera, notas: S.ses.notas,
+    actualizado: new Date().toISOString()
+  };
+}
+function setConDatos(x){ return x && (x.ok || x.kg != null || x.reps != null || x.seg != null || x.m != null); }
+function ejEstado(id, crear){ const o = S.ses.ejercicios; return o[id] || (crear ? (o[id] = {}) : null); }
+function tieneDatos(){
+  for (const k in S.ses.series) for (const s of S.ses.series[k]) if (setConDatos(s)) return true;
+  for (const k in S.ses.ejercicios){ const e = S.ses.ejercicios[k]; if (e && (e.saltado || e.nota)) return true; }
+  return S.ses.espinillas != null || S.ses.cadera != null || !!S.ses.notas;
+}
+// Si la sesión ya está en el registro, se guarda aunque la hayas vaciado (si no, lo borrado no llegaría nunca).
+function hayQueGuardar(){ return tieneDatos() || S.sesiones.some(s => s.id === docId()); }
+let tGuardar = null, guardando = false, otraVez = false;
+function cambio(){
+  S.sucio = true;
+  LS.set('rutina-borrador-' + docId(), payload());
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => { tGuardar = null; guardar(); }, 1200);
+  if (S.db && S.cargadoDb) estado('pendiente');
+}
+function antesDeCambiar(){ if (tGuardar){ clearTimeout(tGuardar); tGuardar = null; guardar(); } }
+const GH_REPO = 'DariTech07/rutina-rugby';
+const GH_BRANCH = 'datos';
+const GH_PATH = 'sesiones.json';
+const GH_URL = 'https://api.github.com/repos/' + GH_REPO + '/contents/' + GH_PATH;
+function b64Dec(b64){
+  const bin = atob(String(b64).replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function b64Enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function aplicarMapaSesiones(map){
+  S.ghMap = map || {};
+  S.sesiones = Object.keys(S.ghMap).map(id => Object.assign({id}, S.ghMap[id]))
+    .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')) || String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
+}
+async function ghLeer(){
+  const r = await fetch(GH_URL + '?ref=' + GH_BRANCH, {
+    cache: 'no-store',
+    headers: { 'Authorization': 'Bearer ' + S.ghToken, 'Accept': 'application/vnd.github+json' }
+  });
+  if (r.status === 404) return { sha: null, sesiones: {} };
+  if (!r.ok){ const err = new Error('HTTP ' + r.status); err.code = 'HTTP ' + r.status; throw err; }
+  const data = await r.json();
+  const parsed = JSON.parse(b64Dec(data.content || ''));
+  return { sha: data.sha || null, sesiones: (parsed && parsed.sesiones) ? parsed.sesiones : {} };
+}
+async function ghGuardarMapa(msg, reintento){
+  const body = { message: msg, content: b64Enc(JSON.stringify({ version: 1, sesiones: S.ghMap }, null, 2) + '\n'), branch: GH_BRANCH };
+  if (S.ghSha) body.sha = S.ghSha;
+  const r = await fetch(GH_URL, {
+    method: 'PUT',
+    headers: { 'Authorization': 'Bearer ' + S.ghToken, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (r.status === 409 && !reintento){
+    const rem = await ghLeer();
+    S.ghSha = rem.sha;
+    const merged = Object.assign({}, rem.sesiones);
+    for (const [k, v] of Object.entries(S.ghMap)){
+      if (!merged[k] || String(v.actualizado || '') >= String(merged[k].actualizado || '')) merged[k] = v;
+    }
+    aplicarMapaSesiones(merged);
+    return ghGuardarMapa(msg, true);
+  }
+  if (!r.ok){ const err = new Error('HTTP ' + r.status); err.code = 'HTTP ' + r.status; throw err; }
+  const res = await r.json();
+  if (res && res.content && res.content.sha) S.ghSha = res.content.sha;
+}
+async function escribir(id, p){
+  if (S.db === 'github'){
+    S.ghMap[id] = Object.assign({id}, p);
+    aplicarMapaSesiones(S.ghMap);
+    await ghGuardarMapa('log: ' + id, false);
+    return;
+  }
+  await S.db.collection('sesiones').doc(id).set(p);
+}
+async function guardar(){
+  if (!S.db){ estado(S.dbEstado === 'cargando' ? 'cargando' : 'local'); return; }
+  if (!hayQueGuardar()) return;
+  if (guardando){ otraVez = true; return; }
+  guardando = true; estado('guardando');
+  const id = docId(), p = payload();
+  try { await escribir(id, p); estado('guardado'); }
+  catch (e) {
+    if (e && (e.code === 'unavailable' || e.name === 'TypeError')){
+      await new Promise(r => setTimeout(r, 800 + Math.random()*1200));
+      try { await escribir(id, p); estado('guardado'); } catch (e2) { estado('error', e2 && e2.code); }
+    } else estado('error', e && e.code);
+  }
+  guardando = false;
+  if (otraVez){ otraVez = false; guardar(); }
+}
+function estado(tipo, code){
+  const el = document.getElementById('estado'); if (!el) return;
+  const m = {
+    cargando: ['Conectando con tu registro…', ''],
+    listo: ['Registro conectado', 'ok'],
+    pendiente: ['Cambios sin guardar…', ''],
+    guardando: ['Guardando…', ''],
+    guardado: ['Guardado ' + hora(), 'ok'],
+    local: ['Modo local: configura tu token en Notas para sincronizar en la nube.', 'warn'],
+    error: ['No se ha guardado (' + (code || 'error') + '). Queda en este móvil; reintento con el próximo cambio.', 'bad']
+  }[tipo] || ['', ''];
+  el.textContent = m[0];
+  el.className = 'estado' + (m[1] ? ' ' + m[1] : '');
+}
+
+/* ---------- Registro (GitHub privado o fallback Claude db) ---------- */
+function recogerTokenDeHash(){
+  const h = location.hash || '';
+  const m = /^#gh=(.+)$/.exec(h);
+  if (!m) return false;
+  const tok = decodeURIComponent(m[1]).trim();
+  if (tok){ S.ghToken = tok; LS.set('rutina-gh-token', tok); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+async function iniciarDb(){
+  recogerTokenDeHash();
+  if (S.ghToken){
+    S.db = 'github'; S.dbEstado = 'cargando'; estado('cargando');
+    try {
+      const rem = await ghLeer();
+      S.ghSha = rem.sha;
+      aplicarMapaSesiones(rem.sesiones);
+      S.cargadoDb = true; S.dbEstado = 'ok';
+      if (!S.sucio && esDia(S.vista)){ cargarSesion(); render(); }
+      else if (S.vista === 'historial' || S.vista === 'notas') render();
+      else refrescarSugerencias();
+      if (S.sucio) guardar(); else estado('listo');
+    } catch (e) {
+      S.dbEstado = 'error'; estado('error', e && e.code);
+    }
+    return;
+  }
+  let db = null;
+  try { db = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db){ S.dbEstado = 'sin'; estado('local'); return; }
+  S.db = db;
+  const timer = setTimeout(() => { if (!S.cargadoDb) estado('error', 'sin respuesta todavía'); }, 10000);
+  db.collection('sesiones').orderBy('fecha', 'desc').limit(400).onSnapshot(snap => {
+    S.sesiones = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    if (!snap.metadata.fromCache && !S.cargadoDb){
+      clearTimeout(timer);
+      S.cargadoDb = true; S.dbEstado = 'ok';
+      if (!S.sucio && esDia(S.vista)){ cargarSesion(); render(); }
+      else if (S.vista === 'historial') render();
+      else if (esDia(S.vista) && ejerciciosDe(S.dia).map(e => e.id).join() !== S.ejs.map(e => e.id).join()) render();
+      else refrescarSugerencias();
+      if (S.sucio) guardar(); else estado('listo');
+      return;
+    }
+    if (S.vista === 'historial') render(); else refrescarSugerencias();
+  }, err => { clearTimeout(timer); S.dbEstado = 'error'; estado('error', err && err.code); });
+}
+window.addEventListener('online', () => { if (S.db === 'github' && S.sucio) guardar(); });
+
+/* ---------- Sugerencias de carga ---------- */
+function ultimaCon(id){
+  const actual = docId();
+  for (const s of S.sesiones){
+    if (s.id === actual) continue;
+    if (s.ejercicios && s.ejercicios[id] && s.ejercicios[id].saltado) continue;
+    const arr = s.series && s.series[id];
+    if (Array.isArray(arr)){
+      const hechas = arr.filter(setConDatos);
+      if (hechas.length) return {ses: s, sets: hechas};
+    }
+  }
+  return null;
+}
+function resumenSets(ex, sets){
+  const m = metaDe(ex), u = unidadMeta(m);
+  const vals = sets.map(x => x[m] != null ? fmt(x[m]) : '–');
+  const rirs = sets.filter(x => x.rir != null).map(x => x.rir);
+  const rirTxt = rirs.length ? ' · RIR ' + rirs.join('/') : '';
+  if (!ex.campos.includes('kg')) return vals.join(' / ') + u;
+  const kgs = sets.map(x => x.kg);
+  if (kgs.every(k => k === kgs[0])) return fmt(kgs[0]) + ' kg × ' + vals.join('/') + u + rirTxt;
+  return sets.map(x => fmt(x.kg) + '×' + (x[m] != null ? fmt(x[m]) : '–')).join(' · ') + u + rirTxt;
+}
+function sugerencia(ex){
+  const u = ultimaCon(ex.id);
+  const res = {kg: null, texto: '', ultima: u ? resumenSets(ex, u.sets) + ' (' + fechaCorta(u.ses.fecha) + ')' : ''};
+  if (!ex.campos.includes('kg')) return res;
+  if (ex.sugLocal){ res.kg = ex.sugLocal.kg; res.texto = ex.sugLocal.txt; return res; }
+  const aj = AJUSTES[ex.id];
+  if (aj && (!u || u.ses.fecha < aj.desde)){ res.kg = aj.kg; res.texto = aj.txt; return res; }
+  if (!u){
+    if (ex.inicio != null){ res.kg = ex.inicio; res.texto = 'orientativo: ajústalo al RIR'; }
+    else res.texto = 'elige la carga que te deje en el RIR objetivo';
+    return res;
+  }
+  const conKg = u.sets.filter(x => x.kg != null);
+  if (!conKg.length){ res.kg = ex.inicio != null ? ex.inicio : null; return res; }
+  const top = Math.max.apply(null, conKg.map(x => x.kg));
+  const deTop = conKg.filter(x => x.kg === top);
+  if (!ex.inc){ res.kg = top; res.texto = 'repite o ajusta'; return res; }
+  const m = metaDe(ex), obj = ex.repsMax, rirObj = rirDe(ex);
+  const completas = conKg.length >= (ex.series || 1);
+  const pideRir = rirObj != null && ex.campos.includes('rir');
+  const sinRir = pideRir && deTop.some(x => x.rir == null);
+  const cumple = completas && obj != null && !sinRir && deTop.every(x => x[m] != null && x[m] >= obj && (!pideRir || x.rir >= rirObj));
+  const corto = deTop.some(x => (ex.repsMin != null && x[m] != null && x[m] < ex.repsMin) || (rirObj != null && x.rir != null && x.rir < rirObj - 1));
+  if (cumple){ res.kg = redondea(top + ex.inc); res.texto = 'sube: la última vez cumpliste todas las series'; }
+  else if (corto){ res.kg = top; res.texto = 'repite: la última vez te quedaste corto'; }
+  else if (sinRir){ res.kg = top; res.texto = 'repite: apunta el RIR de cada serie para que te suba'; }
+  else { res.kg = top; res.texto = completas ? 'repite hasta cumplir todas las series' : 'repite: faltaron series'; }
+  return res;
+}
+function placeholderDe(ex, c, i){
+  if (c === 'kg'){
+    // Si has apuntado un peso en una serie anterior, las siguientes proponen ese; si no, el sugerido.
+    const sets = S.ses.series[ex.id] || [];
+    for (let k = (i == null ? 0 : i) - 1; k >= 0; k--) if (sets[k] && sets[k].kg != null) return fmt(sets[k].kg);
+    const s = S.sug[ex.id]; return s && s.kg != null ? fmt(s.kg) : '';
+  }
+  if (c === metaDe(ex) && ex.repsMax != null) return String(ex.repsMin != null ? ex.repsMin : ex.repsMax);
+  return '';
+}
+function pintarSug(p, ex, s){
+  p.replaceChildren();
+  if (s.kg != null){
+    const unidad = ex.unidad || 'kg';
+    p.append(h('strong', null, 'Hoy ' + fmt(s.kg) + ' ' + unidad), h('span', {class:'m'}, s.texto));
+    if (s.ultima) p.append(h('br'), h('span', {class:'m'}, 'Última: ' + s.ultima));
+  } else if (s.ultima){
+    p.append(h('span', {class:'m'}, 'Última: ' + s.ultima));
+  } else if (s.texto){
+    p.append(h('span', {class:'m'}, s.texto));
+  }
+  p.hidden = !p.childNodes.length;
+}
+function refrescarSugerencias(){
+  for (const ex of S.ejs){
+    const s = sugerencia(ex); S.sug[ex.id] = s;
+    const p = document.querySelector('[data-sug="' + ex.id + '"]');
+    if (p) pintarSug(p, ex, s);
+    pintarKg(ex);
+  }
+}
+function pintarKg(ex){
+  (S.ses.series[ex.id] || []).forEach((x, i) => { const inp = document.getElementById(ex.id + '-' + i + '-kg'); if (inp) inp.placeholder = placeholderDe(ex, 'kg', i); });
+}
+
+/* ---------- Temporizador de descanso ---------- */
+const T = {fin: 0, total: 1, int: null, ctx: null, cierre: null};
+let wake = null;
+async function pedirWakeLock(){
+  try { if ('wakeLock' in navigator && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
+}
+function audio(){
+  try {
+    if (!T.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) T.ctx = new AC(); }
+    if (T.ctx && T.ctx.state === 'suspended') T.ctx.resume();
+  } catch (e) {}
+}
+function pitido(){
+  if (!T.ctx) return;
+  try {
+    const t0 = T.ctx.currentTime;
+    for (let k = 0; k < 3; k++){
+      const o = T.ctx.createOscillator(), g = T.ctx.createGain(), t = t0 + k*0.25;
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(T.ctx.destination); o.start(t); o.stop(t + 0.2);
+    }
+  } catch (e) {}
+}
+function iniciarDescanso(ex){
+  audio(); pedirWakeLock();
+  T.total = ex.desc * 1000; T.fin = Date.now() + T.total;
+  const sig = ex.sup ? S.ejs.find(e => e.b === ex.sup) : null;
+  document.getElementById('t-etq').textContent = sig ? ('Descanso · luego ' + sig.b + ' ' + sig.nombre) : ('Descanso · ' + ex.nombre);
+  const bar = document.getElementById('timer'); bar.hidden = false; bar.classList.remove('fin');
+  clearTimeout(T.cierre); clearInterval(T.int); T.int = setInterval(tick, 250); tick();
+}
+function tick(){
+  const rest = T.fin - Date.now();
+  const bar = document.getElementById('timer');
+  if (rest <= 0){
+    clearInterval(T.int); T.int = null;
+    document.getElementById('t-tiempo').textContent = '¡Vamos!';
+    document.getElementById('t-prog').style.transform = 'scaleX(0)';
+    bar.classList.add('fin'); pitido();
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    T.cierre = setTimeout(() => { if (!T.int) bar.hidden = true; }, 6000);
+    return;
+  }
+  const s = Math.ceil(rest/1000);
+  document.getElementById('t-tiempo').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  document.getElementById('t-prog').style.transform = 'scaleX(' + Math.min(1, rest/T.total) + ')';
+}
+document.getElementById('t-menos').addEventListener('click', () => { if (T.int){ T.fin -= 15000; tick(); } });
+document.getElementById('t-mas').addEventListener('click', () => { if (T.int){ T.fin += 15000; T.total = Math.max(T.total, T.fin - Date.now()); tick(); } });
+document.getElementById('t-cerrar').addEventListener('click', () => { clearInterval(T.int); T.int = null; clearTimeout(T.cierre); document.getElementById('timer').hidden = true; });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible'){ if (esDia(S.vista)) pedirWakeLock(); if (T.int) tick(); }
+});
+document.addEventListener('pointerdown', () => { if (esDia(S.vista)) pedirWakeLock(); }, {once: true});
+
+/* ---------- Render ---------- */
+const main = document.getElementById('main');
+function cambiarModo(m){
+  if (m !== 'lesion' && m !== 'normal') return;
+  antesDeCambiar();
+  S.modo = m; LS.set('rutina-modo', m);
+  if (!vistasActivas().includes(S.vista)) irA(diaPorDefecto());
+  else render();
+}
+function renderModoBar(){
+  const bar = document.getElementById('modo-bar'); if (!bar) return;
+  bar.replaceChildren();
+  if (S.modo === 'lesion'){
+    bar.append(
+      h('span', null, h('b', null, 'Semana partido 12 dic'), ' · descarga cadera y espinillas'),
+      h('button', {type:'button', class:'modo-btn', onclick: () => cambiarModo('normal')}, 'Ver rutina base')
+    );
+  } else {
+    bar.append(
+      h('span', null, 'Rutina base (Mar / Jue / Vie)'),
+      h('button', {type:'button', class:'modo-btn', onclick: () => cambiarModo('lesion')}, 'Semana partido 12 dic')
+    );
+  }
+}
+function renderTabs(){
+  renderModoBar();
+  const nav = document.getElementById('tabs'); nav.replaceChildren();
+  const wd = baseEntreno().getDay(), hHoy = hoyISO();
+  const etiquetas = {miercoles_p:'Miércoles 9', jueves_p:'Jueves 10', martes:'Martes', jueves:'Jueves', viernes:'Viernes', historial:'Historial', notas:'Notas'};
+  for (const v of vistasActivas()){
+    const esHoy = (v === 'miercoles_p' && hHoy === '2026-12-09') || (v === 'jueves_p' && hHoy === '2026-12-10') ||
+      (v === 'martes' && wd === 2) || (v === 'jueves' && wd === 4) || (v === 'viernes' && wd === 5);
+    nav.append(h('button', {type:'button', class:'tab', 'aria-current': S.vista === v ? 'page' : null, onclick: () => irA(v)},
+      etiquetas[v], esHoy ? h('span', {class:'hoy', 'aria-label':'hoy'}) : null));
+  }
+}
+function chip(t){ return h('span', {class:'chip'}, t); }
+// "3-1-1-0" → "baja 3 s · 1 s abajo · sube 1 s" (bajada · pausa abajo · subida · pausa arriba; X = explosivo).
+function tempoTxt(t){
+  const p = /^(\d)-(\d)-([\dX])-(\d)$/.exec(t);
+  if (!p) return t;
+  const out = ['baja ' + p[1] + ' s'];
+  if (p[2] !== '0') out.push(p[2] + ' s abajo');
+  out.push(p[3] === 'X' ? 'sube explosivo' : 'sube ' + p[3] + ' s');
+  if (p[4] !== '0') out.push(p[4] + ' s arriba');
+  return out.join(' · ');
+}
+function asegurarSets(ex){
+  const arr = S.ses.series[ex.id] || (S.ses.series[ex.id] = []);
+  const est = ejEstado(ex.id);
+  if (est && est.manual){ if (!arr.length) arr.push({}); return arr; }   // número de series puesto a mano con +/−
+  const n = ex.series || 1;
+  while (arr.length < n) arr.push({});
+  while (arr.length > n && !setConDatos(arr[arr.length - 1])) arr.pop();  // p. ej., al cambiar de fin de semana
+  return arr;
+}
+function filaCab(ex){
+  const r = h('div', {class:'fila cab', style:'--n:' + ex.campos.length}, h('span', null, '#'));
+  for (const c of ex.campos) r.append(h('span', null, c === 'kg' ? (ex.unidad || 'kg') : ETIQ[c]));
+  r.append(h('span', null, ''));
+  return r;
+}
+function filaSet(ex, s, i){
+  const row = h('div', {class:'fila' + (s.ok ? ' hecha' : ''), style:'--n:' + ex.campos.length}, h('span', {class:'n'}, String(i+1)));
+  for (const c of ex.campos){
+    if (c === 'rir'){
+      const sel = h('select', {id: ex.id + '-' + i + '-rir', 'aria-label': 'RIR de la serie ' + (i+1)},
+        h('option', {value:''}, 'RIR'),
+        [0,1,2,3,4,5].map(v => h('option', {value: String(v), selected: s.rir === v}, String(v))));
+      sel.addEventListener('change', () => { s.rir = sel.value === '' ? null : Number(sel.value); cambio(); });
+      row.append(sel);
+    } else {
+      const inp = h('input', {id: ex.id + '-' + i + '-' + c, type:'text', inputmode: c === 'kg' ? 'decimal' : 'numeric', autocomplete:'off', enterkeyhint:'next',
+        'aria-label': (c === 'kg' ? (ex.unidad || 'kg') : ETIQ[c]) + ' de la serie ' + (i+1), value: s[c] != null ? fmt(s[c]) : '', placeholder: placeholderDe(ex, c, i)});
+      inp.addEventListener('input', () => { s[c] = num(inp.value); if (c === 'kg') pintarKg(ex); cambio(); });
+      row.append(inp);
+    }
+  }
+  const btn = h('button', {type:'button', class:'chk', 'aria-pressed': s.ok ? 'true' : 'false', 'aria-label': 'Serie ' + (i+1) + ' hecha'}, '✓');
+  btn.addEventListener('click', () => {
+    s.ok = !s.ok;
+    if (s.ok){
+      for (const c of ex.campos){
+        if (c === 'rir' || s[c] != null) continue;
+        const v = num(placeholderDe(ex, c, i));
+        if (v != null){ s[c] = v; const inp = document.getElementById(ex.id + '-' + i + '-' + c); if (inp) inp.value = fmt(v); }
+      }
+      if (ex.campos.includes('kg')) pintarKg(ex);
+      iniciarDescanso(ex);
+    }
+    row.classList.toggle('hecha', !!s.ok); btn.setAttribute('aria-pressed', s.ok ? 'true' : 'false');
+    cambio();
+  });
+  row.append(btn);
+  return row;
+}
+const MOTIVOS = [['tiempo','Sin tiempo'], ['ocupado','Material ocupado'], ['molestia','Molestia'], ['otro','Otro']];
+const MOTIVO_TXT = Object.fromEntries(MOTIVOS.map(([k, t]) => [k, t.toLowerCase()]));
+function tarjeta(ex){
+  const sug0 = S.sug[ex.id] || sugerencia(ex); S.sug[ex.id] = sug0;   // antes de crear las filas: el kg gris sale de aquí
+  const sets = asegurarSets(ex);
+  const est = ejEstado(ex.id) || {};
+  const saltada = !!est.saltado;
+  const rir = rirDe(ex);
+  const rirChip = rir != null ? chip('RIR ' + ((ex.rirTxt && !ex.varAplicada) ? ex.rirTxt : rir)) : null;
+  const sug = h('p', {class:'sug', dataset:{sug: ex.id}});
+  let card = null;
+  const rehacer = () => { const nuevo = tarjeta(ex); card.replaceWith(nuevo); refrescarSugerencias(); };
+
+  // Nota del ejercicio: oculta hasta que la pidas, salvo que ya tenga texto o el ejercicio esté sin hacer.
+  const ta = h('textarea', {class:'nota-ej', rows:'2', 'aria-label':'Nota de ' + ex.nombre,
+    placeholder: saltada ? 'Detalles, si quieres' : 'Lo que no cabe en las series: otro ejercicio, otra máquina, molestias…'});
+  ta.value = est.nota || '';
+  ta.addEventListener('input', () => { ejEstado(ex.id, true).nota = ta.value; cambio(); });
+  const verNota = saltada || !!est.nota;
+  ta.hidden = !verNota;
+  const btnNota = h('button', {type:'button', class:'mas', hidden: verNota, onclick: () => { ta.hidden = false; btnNota.hidden = true; ta.focus(); }}, '+ nota');
+
+  const btnMas = h('button', {type:'button', class:'mas', onclick: () => {
+    S.ses.series[ex.id].push({}); ejEstado(ex.id, true).manual = true; cambio(); rehacer();
+  }}, '+ serie');
+  // Quita la última serie. Si tiene datos, pide un segundo toque (nada de confirm(): el marco puede bloquearlo).
+  const btnMenos = h('button', {type:'button', class:'mas', disabled: sets.length <= 1, 'aria-label':'Quitar la última serie'}, '− serie');
+  let tArm = null;
+  btnMenos.addEventListener('click', () => {
+    const arr = S.ses.series[ex.id];
+    if (arr.length <= 1) return;
+    if (setConDatos(arr[arr.length - 1]) && btnMenos.dataset.arm !== '1'){
+      btnMenos.dataset.arm = '1'; btnMenos.textContent = '¿Borrar la ' + arr.length + '.ª? Toca otra vez';
+      clearTimeout(tArm); tArm = setTimeout(() => { delete btnMenos.dataset.arm; btnMenos.textContent = '− serie'; }, 4000);
+      return;
+    }
+    clearTimeout(tArm); arr.pop(); ejEstado(ex.id, true).manual = true; cambio(); rehacer();
+  });
+  const btnSalto = h('button', {type:'button', class:'mas', 'aria-pressed': saltada ? 'true' : 'false', onclick: () => {
+    const e = ejEstado(ex.id, true); e.saltado = !e.saltado; if (!e.saltado) delete e.motivo; cambio(); rehacer();
+  }}, saltada ? 'Deshacer «no hecho»' : 'No lo he hecho');
+
+  const motivos = saltada ? h('div', {class:'motivos', role:'radiogroup', 'aria-label':'Por qué no lo has hecho'},
+    MOTIVOS.map(([id, txt]) => h('button', {type:'button', role:'radio', 'aria-checked': est.motivo === id ? 'true' : 'false', onclick: () => {
+      const e = ejEstado(ex.id, true); e.motivo = e.motivo === id ? null : id; cambio(); rehacer();
+    }}, txt))) : null;
+
+  card = h('article', {class:'ej' + (saltada ? ' saltada' : ''), id:'ej-' + ex.id},
+    h('div', {class:'ej-cab'}, h('span', {class:'bloque'}, ex.b),
+      h('div', {style:'min-width:0'}, h('h2', null, ex.nombre),
+        h('div', {class:'presc'}, saltada ? h('span', {class:'chip no'}, 'No hecho') : null,
+          chip((ex.series || 1) + ' × ' + ex.reps), rirChip, ex.tempo ? h('span', {class:'chip tempo'}, tempoTxt(ex.tempo)) : null, chip(descTxt(ex))))),
+    ex.sustituye ? h('p', {class:'sust'}, 'Hoy, en lugar de «' + ex.sustituye + '», por las espinillas.') : null,
+    sug,
+    ex.clave ? h('p', {class:'clave'}, ex.clave) : null,
+    ex.como ? h('details', {class:'como'}, h('summary', null, 'Cómo se monta'), h('p', null, ex.como)) : null,
+    saltada ? null : h('div', {class:'sets'}, filaCab(ex), sets.map((s, i) => filaSet(ex, s, i))),
+    motivos,
+    ta,
+    h('div', {class:'pie-ej'}, saltada ? null : [btnMas, btnMenos], btnNota, btnSalto)
+  );
+  pintarSug(sug, ex, sug0);
+  return card;
+}
+function grupos(ejs){
+  const out = [];
+  for (const ex of ejs){
+    const letra = ex.b.charAt(0), ult = out[out.length - 1];
+    if (ult && ult.letra === letra) ult.items.push(ex); else out.push({letra, items: [ex]});
+  }
+  return out;
+}
+function cierre(){
+  const avisoEl = h('p', {class:'aviso'});
+  const pintarAviso = () => {
+    const v = S.ses.espinillas;
+    avisoEl.textContent = v != null && v >= ALT_UMBRAL ? 'Con 4 o más, la próxima sesión cambia sola los saltos y el trineo por lanzamientos sin impacto. Mira Notas › Espinillas.' : '';
+    avisoEl.hidden = !avisoEl.textContent;
+  };
+  const escala = h('div', {class:'escala', role:'radiogroup', 'aria-label':'Dolor de espinillas de 0 a 10'});
+  for (let v = 0; v <= 10; v++){
+    const b = h('button', {type:'button', role:'radio', 'aria-checked': S.ses.espinillas === v ? 'true' : 'false'}, String(v));
+    b.addEventListener('click', () => {
+      S.ses.espinillas = S.ses.espinillas === v ? null : v;
+      escala.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-checked', S.ses.espinillas === k ? 'true' : 'false'));
+      pintarAviso(); cambio();
+    });
+    escala.append(b);
+  }
+  pintarAviso();
+  const escalaCad = h('div', {class:'escala', role:'radiogroup', 'aria-label':'Dolor de cadera derecha de 0 a 10'});
+  for (let v = 0; v <= 10; v++){
+    const b = h('button', {type:'button', role:'radio', 'aria-checked': S.ses.cadera === v ? 'true' : 'false'}, String(v));
+    b.addEventListener('click', () => {
+      S.ses.cadera = S.ses.cadera === v ? null : v;
+      escalaCad.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-checked', S.ses.cadera === k ? 'true' : 'false'));
+      cambio();
+    });
+    escalaCad.append(b);
+  }
+  const ta = h('textarea', {id:'notas-sesion', placeholder:'Cómo te has visto, molestias en cadera/espinillas, material ocupado…'});
+  ta.value = S.ses.notas || '';
+  ta.addEventListener('input', () => { S.ses.notas = ta.value; cambio(); });
+  return h('section', {class:'cierre'},
+    h('h2', null, 'Al terminar'),
+    h('div', {class:'lbl'}, 'Cadera derecha hoy (0 = nada, 10 = mucho dolor)'), escalaCad,
+    h('div', {class:'lbl'}, 'Espinillas hoy (0 = nada, 10 = mucho dolor)'), escala, avisoEl,
+    h('label', {class:'lbl', for:'notas-sesion'}, 'Notas'), ta,
+    h('button', {type:'button', class:'btn', onclick: () => { clearTimeout(tGuardar); tGuardar = null; if (!hayQueGuardar()) { estado(S.db ? 'listo' : 'local'); return; } guardar(); }}, 'Guardar ahora'));
+}
+// Aviso con lo que apuntaste de espinillas en la sesión anterior (de los últimos 7 días).
+function avisoEspinillas(){
+  const d = PROGRAMA.dias[S.dia];
+  if (d && d.aviso) return h('p', {class:'aviso-dia', role:'note'}, d.aviso);
+  const prev = sesionEspPrevia();
+  if (!prev || prev.espinillas < 2) return null;
+  const cuando = 'Última sesión (' + fechaCorta(prev.fecha) + '): espinillas ' + prev.espinillas + '/10. ';
+  return h('p', {class:'aviso-dia', role:'note'}, prev.espinillas >= ALT_UMBRAL
+    ? cuando + 'Hoy no hay saltos ni trineo: van cambiados por lanzamientos sin impacto. Si te duele un punto concreto del hueso, en reposo o de noche, toca médico (Notas › Espinillas).'
+    : cuando + 'Hoy, los saltos al cajón y bajando andando.');
+}
+function renderDia(){
+  const d = PROGRAMA.dias[S.dia];
+  S.ejs = ejerciciosDe(S.dia); S.sug = {};
+  const v = varianteActual();
+  const mdJueves = {sabado:'MD-2', domingo:'MD-3', libre:'sin partido'};
+  const md = d.md ? d.md : (S.dia === 'martes' ? 'MD-4 si juegas el sábado' : S.dia === 'jueves' ? mdJueves[S.variante] : v.md);
+  const cab = h('section', {class:'dia-cab'},
+    h('div', {class:'eyebrow'}, d.foco + ' · ' + md),
+    h('h1', null, d.titulo),
+    h('p', {class:'sub'}, S.dia === 'viernes' ? v.res : d.resumen),
+    avisoEspinillas());
+  if (diaConVariante(S.dia)){
+    cab.append(h('div', {class:'lbl', style:'margin-top:8px'}, 'Este fin de semana'));
+    const seg = h('div', {class:'seg', role:'radiogroup', 'aria-label':'Partido este fin de semana', style:'margin-top:4px'});
+    for (const x of VARIANTES){
+      seg.append(h('button', {type:'button', role:'radio', 'aria-checked': S.variante === x.id ? 'true' : 'false', onclick: () => {
+        S.variante = x.id; LS.set('rutina-variante', x.id); if (tieneDatos()) cambio(); render();
+      }}, x.txt));
+    }
+    cab.append(seg);
+  }
+  const fechaIn = h('input', {id:'fecha', type:'date', value: S.fecha});
+  fechaIn.addEventListener('change', () => { if (!fechaIn.value) return; antesDeCambiar(); S.fecha = fechaIn.value; cargarSesion(); render(); });
+  cab.append(h('div', {class:'controles'},
+    h('label', {class:'fecha', for:'fecha'}, 'Fecha', fechaIn),
+    chip('Semana ' + semanaBloque(S.fecha) + ' del bloque'),
+    chip(S.dia === 'viernes' ? v.dur : d.dur)));
+  const cont = [cab];
+  for (const g of grupos(S.ejs)){
+    const box = h('div', {class:'grupo' + (g.items.length > 1 ? ' super' : '')});
+    if (g.items.length > 1) box.append(h('div', {class:'tag'}, g.items.length === 2 ? 'Superserie' : 'Circuito', ' · alterna ', g.items.map(e => e.b).join(' → ')));
+    for (const ex of g.items) box.append(tarjeta(ex));
+    cont.push(box);
+  }
+  cont.push(cierre());
+  main.replaceChildren(...cont);
+}
+function e1rm(x){ return x.kg * (1 + ((x.reps || 0) + (x.rir || 0)) / 30); }
+function serie(id, modo){
+  const pts = [];
+  for (const s of S.sesiones.slice().reverse()){
+    const arr = (s.series && s.series[id] || []).filter(x => x && x.kg != null && (x.reps != null || modo === 'kg'));
+    if (!arr.length) continue;
+    const v = modo === 'kg' ? Math.max.apply(null, arr.map(x => x.kg)) : Math.max.apply(null, arr.map(e1rm));
+    pts.push({fecha: s.fecha, v});
+  }
+  return pts;
+}
+function sparkline(pts){
+  const W = 110, H = 34, P = 3;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-hidden', 'true');
+  if (pts.length < 2) return svg;
+  const vs = pts.map(p => p.v), min = Math.min.apply(null, vs), max = Math.max.apply(null, vs), r = (max - min) || 1;
+  const xy = pts.map((p, i) => [P + i * (W - 2*P) / (pts.length - 1), H - P - (p.v - min) / r * (H - 2*P)]);
+  const line = document.createElementNS(svg.namespaceURI, 'polyline');
+  line.setAttribute('points', xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
+  line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'var(--accent)'); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-linejoin', 'round');
+  const dot = document.createElementNS(svg.namespaceURI, 'circle');
+  const l = xy[xy.length - 1]; dot.setAttribute('cx', l[0]); dot.setAttribute('cy', l[1]); dot.setAttribute('r', '3'); dot.setAttribute('fill', 'var(--accent)');
+  svg.append(line, dot);
+  return svg;
+}
+function renderHistorial(){
+  const cont = [h('section', {class:'dia-cab'}, h('div', {class:'eyebrow'}, 'Registro'), h('h1', null, 'Historial'),
+    h('p', {class:'sub'}, 'Mejor serie de cada sesión en los básicos (1RM estimado con reps + RIR) y todas tus sesiones guardadas.'))];
+  if (!S.db || !S.cargadoDb){
+    cont.push(h('div', {class:'vacio'}, S.dbEstado === 'cargando' ? 'Cargando tu registro…' : 'Sin conexión con tu registro en la nube. Añade tu token de GitHub en Notas › Sincronización para ver y guardar el historial.'));
+    main.replaceChildren(...cont); return;
+  }
+  if (!S.sesiones.length){
+    cont.push(h('div', {class:'vacio'}, 'Aún no hay sesiones. En cuanto marques la primera serie de un día, se guarda sola aquí.'));
+    main.replaceChildren(...cont); return;
+  }
+  const tend = h('div', {class:'tend'});
+  const LIFTS = [['sentadilla','Sentadilla','e1rm'], ['banca_pausa','Banca pausada','e1rm'], ['trapbar','Trap bar','e1rm'], ['rdl','Rumano','e1rm'], ['dominada_lastre','Dominada · lastre','kg']];
+  for (const [id, nom, modo] of LIFTS){
+    const pts = serie(id, modo);
+    const ult = pts.length ? pts[pts.length - 1].v : null;
+    const delta = pts.length > 1 ? ult - pts[0].v : null;
+    tend.append(h('div', {class:'tend-fila'},
+      h('div', {style:'min-width:0'}, h('div', null, nom), h('div', {class:'d', style:'text-align:left'}, modo === 'kg' ? 'lastre máximo' : '1RM estimado')),
+      h('div', null, h('div', {class:'v'}, ult != null ? fmt(Math.round(ult*2)/2) + ' kg' : '—'),
+        h('div', {class:'d'}, delta != null ? ((delta >= 0 ? '+' : '') + fmt(Math.round(delta*2)/2) + ' kg') : 'sin datos aún')),
+      sparkline(pts.slice(-12))));
+  }
+  cont.push(tend);
+  const lista = h('div', {class:'tend'});
+  for (const s of S.sesiones){
+    const items = [];
+    const ids = new Set([...Object.keys(s.series || {}), ...Object.keys(s.ejercicios || {})]);
+    for (const id of ids){
+      const est = (s.ejercicios && s.ejercicios[id]) || {};
+      const nota = est.nota && est.nota.trim() ? ' · ' + est.nota.trim() : '';
+      const nombre = NOMBRES[id] || id;
+      if (est.saltado){ items.push(h('li', null, nombre + ': no hecho' + (est.motivo ? ' (' + (MOTIVO_TXT[est.motivo] || est.motivo) + ')' : '') + nota)); continue; }
+      const hechas = ((s.series && s.series[id]) || []).filter(setConDatos);
+      if (!hechas.length && !nota) continue;
+      const ex = defDe(id);
+      items.push(h('li', null, nombre + ': ' + (hechas.length ? resumenSets(ex, hechas) : 'sin series') + nota));
+    }
+    const varTxt = s.variante ? ' · ' + ((VARIANTES.find(v => v.id === s.variante) || {}).txt || s.variante) : '';
+    const dol = [s.cadera != null ? 'cadera ' + s.cadera + '/10' : '', s.espinillas != null ? 'espinillas ' + s.espinillas + '/10' : ''].filter(Boolean).join(' · ');
+    lista.append(h('details', {class:'ses'},
+      h('summary', null, h('b', null, fechaCorta(s.fecha) + ' · ' + (PROGRAMA.dias[s.dia] ? PROGRAMA.dias[s.dia].titulo : s.dia)),
+        h('span', {class:'lbl'}, dol + varTxt)),
+      items.length ? h('ul', null, items) : h('p', {class:'lbl'}, 'Sin series apuntadas.'),
+      s.notas ? h('p', {class:'lbl'}, s.notas) : null));
+  }
+  cont.push(h('h2', {class:'eyebrow', style:'margin:6px 0 -8px'}, 'Sesiones'), lista);
+  main.replaceChildren(...cont);
+}
+function renderNotas(){
+  const sec = (titulo, ...kids) => h('section', {class:'nota'}, h('h2', null, titulo), kids);
+  const ol = items => h('ol', null, items.map(t => h('li', null, t)));
+  const ul = items => h('ul', null, items.map(t => h('li', null, t)));
+  main.replaceChildren(
+    h('section', {class:'dia-cab'}, h('div', {class:'eyebrow'}, 'Cómo funciona'), h('h1', null, 'Notas')),
+    h('div', {class:'notas'},
+      sec('Semana partido 12 dic · Cadera y espinillas',
+        h('p', null, 'Adaptación temporal para el miércoles 9 y jueves 10 (viernes 11 sin pesas) hasta que te vea el fisio y pases el partido del sábado 12 a las 17:30.'),
+        ul(['Calentamiento esta semana (4-5 min): movilidad de hombros con goma (15), rotación externa suave (10/brazo), cuello suave al 50 % (5 s/dir) y 2-3 aproximaciones del primer press. NO hagas el World’s Greatest Stretch ni ningún estiramiento pasivo del flexor de cadera.',
+            'Prohibido esta semana: impactos, saltos, trineo, sentadillas/prensa/zancadas/búlgaras/peso muerto/nórdico/Copenhague y cualquier core de psoas (rueda, elevaciones de piernas, crunches).',
+            'Control de agujetas: llevas ~10 días sin pesas, así que respeta las 2-3 series y RIR 2-3 reales (RIR 3 el jueves).',
+            'Semáforo para el sábado (17:30): si el viernes/sábado sigue doliendo al caminar o al trotar suave en el calentamiento (>2/10) o notas pinchazo al acelerar, no fuerces 80 minutos: en un ala un esprint o cambio de dirección con el psoas irritado puede convertir una sobrecarga en rotura.'])),
+      sec('Calentamiento exprés (rutina normal, máx. 6 min)',
+        h('p', null, 'Si vienes andando, ya traes el calentamiento general. Una vuelta de:'),
+        ol(['World’s greatest stretch: 3 por lado.',
+            'Puente de glúteo con goma en las rodillas: 10, empujando las rodillas hacia fuera (va por lo de las rodillas que se cierran).',
+            'Tibial contra la pared: 15.',
+            'Cuello: con la mano en la cabeza, empuja y resiste sin moverla, de frente, por detrás, a la izquierda y a la derecha. 1 × 5 s en cada dirección, al 50 %. Es solo para activarlo: el trabajo fuerte va el martes, en los descansos del rumano, y al final del jueves.']),
+        h('p', null, 'Luego, aproximaciones del primer ejercicio con carga: barra × 5 · 50 % × 5 · 70 % × 3 · 85 % × 1-2.')),
+      sec('Entrenar solo: la jaula',
+        h('p', null, 'La jaula (en inglés, rack) es la estructura de cuatro postes donde se hace la sentadilla. Tiene dos barras de seguridad horizontales a los lados que se suben o bajan por los agujeros. Con ellas puedes cargar sin miedo aunque estés solo.'),
+        ul(['Sentadilla: ponlas 2-3 cm por debajo de tu punto más bajo (haz una bajada con la barra vacía para medirlo). Si una rep no sale, baja hasta el fondo y deja la barra encima de ellas.',
+            'Banca: mete el banco dentro de la jaula y pon las barras de seguridad un poco por debajo de donde la barra toca tu pecho con el arco hecho. La pausa no se ve afectada y, si fallas, la barra se queda apoyada en ellas.',
+            'Si no hay jaula libre para la banca: barra sin cierres (si te quedas atrapado, inclinas la barra y los discos caen) y RIR 2 sin excepción.'])),
+      sec('Cómo apuntar',
+        ul(['El número gris de cada casilla es lo previsto. Toca la casilla y escribe lo que has hecho de verdad: el peso, las reps y el RIR. Si cambias el peso en una serie, las siguientes te proponen ese.',
+            'Al marcar ✓, lo que dejes en blanco se rellena con lo gris (en los rangos, con el mínimo) y empieza el descanso. Puedes corregirlo después.',
+            '«− serie» quita la última; si ya tenía datos, pide un segundo toque. «+ serie» añade otra.',
+            '«No lo he hecho» deja el ejercicio fuera del registro sin que la web piense que has bajado. Marca el motivo (sin tiempo, material ocupado, molestia).',
+            '«+ nota», en cada ejercicio, para lo que no cabe en las series: otra máquina, un cambio de ejercicio, una molestia. Lo de la sesión entera va en «Notas», al final.',
+            'Si apuntas al día siguiente o de madrugada, el día se abre con la fecha en que tocaba (el martes, en miércoles, se abre con la fecha del martes). Para sesiones más antiguas, cambia la fecha de arriba antes de escribir.'])),
+      sec('Cómo progresar',
+        ul(['Cada ejercicio te sugiere el peso a partir de tu último registro. Si cumpliste todas las series con las reps y el RIR objetivo, sube: +2,5 kg en barra, +1,25 kg de lastre, la siguiente mancuerna. Si no, repite.',
+            'En los rangos (6-8, 8-10), sube cuando todas las series lleguen al número de arriba.',
+            'El RIR manda sobre el número. Si el peso sugerido te deja en RIR 0-1, bájalo y apunta lo que hiciste de verdad.',
+            'Apunta siempre el RIR: sin él, la web no te sube el peso.',
+            'Si un peso sale como «ajustado», lo he puesto yo al revisar tus registros. Vale para la sesión siguiente; después vuelve la regla de siempre.',
+            'Descarga cada unas 6 semanas, o si un básico va a peor dos sesiones seguidas: una semana con la mitad de series (redondeando hacia arriba), las mismas cargas y 1 de RIR más.'])),
+      sec('La semana y el partido',
+        ul(['Lo duro de pierna va el martes, que es el día más lejos del partido. El jueves es potencia con poco volumen. Nórdicos y Copenhague nunca a menos de 72 h del partido: por eso van el martes.',
+            'El viernes no lleva pierna pesada si juegas el sábado: las agujetas y el cansancio de pierna el día del partido cuestan más de lo que esa sesión te da. Por eso jueves y viernes cambian según el fin de semana; elígelo arriba al abrirlos.',
+            'Juego el sábado: el jueves, la subida al cajón se queda en 2 × 5. El viernes es activación y torso corto, con RIR de sobra y sin agarre.',
+            'Juego el domingo: el viernes completo, con agarre y fondos.',
+            'Sin partido: además, búlgara y curl femoral el viernes.',
+            'Si pierdes un día, la prioridad es martes > jueves > viernes. Recupéralo el fin de semana solo si ese fin de semana no juegas.'])),
+      sec('Espinillas',
+        ul(['Puntúa de 0 a 10 cómo están al final de cada sesión. Sirve para ver la tendencia.',
+            'Con un 2 o 3: los saltos, siempre al cajón y bajando andando (el del jueves también).',
+            'Con un 4 o más: fuera saltos y trineo. La sesión siguiente los cambia sola por lanzamientos de balón sin impacto. Si un día duelen al caminar por la mañana, puntúa 4 o más aunque en el gimnasio no molesten. Sóleo, gemelo y tibial se mantienen.',
+            'Ve al médico o al fisio si duele un punto concreto del hueso al apretarlo con un dedo, si duele en reposo o por la noche, si cojeas o si no mejora en 2-3 semanas.'])),
+      sec('Material',
+        ul(['Zapatillas de halterofilia: no te hacen falta. Ya bajas profundo, y con una suela plana y firme te vale.',
+            'Magnesio: mejor sin él, porque reseca las yemas, y sin él el agarre trabaja más. Si un día lo necesitas, que sea de bloque y solo en tirones pesados; nunca líquido, que lleva alcohol. Sigue con la vaselina por la noche.',
+            'Arnés de cuello: opcional (unos 15-25 €), si más adelante quieres cargar el cuello.',
+            'Straps: solo en la última serie del rumano, si el agarre cede antes que los isquios o si tienes las yemas abiertas.'])),
+      sec('Comida, lo justo',
+        ul(['Para subir 2-3 kg sin prisa: unas 200-300 kcal más al día y 130-150 g de proteína.',
+            'Si entrenas a las 21 h, la manzana con el kiwi se queda corta. Entre 1 y 2 h antes, toma algo con hidratos y proteína: yogur con plátano y avena, o el batido que tienes parado.',
+            'Creatina: 3-5 g al día, todos los días.'])),
+      sec('Sincronización en la nube (GitHub)',
+        h('p', null, 'Tus sesiones se guardan en tu repositorio privado (rama «datos») para que cualquier agente pueda leerlas y actualizar la web sin depender de Claude. El token se guarda solo en este navegador.'),
+        (() => {
+          const inp = h('input', {type:'password', autocomplete:'off', placeholder: S.ghToken ? 'Token guardado (pega otro para cambiarlo)' : 'Pega tu fine-grained token de GitHub'});
+          const msg = h('p', {class:'pie'}, S.ghToken ? (S.cargadoDb ? 'Conectado · ' + S.sesiones.length + ' sesiones sincronizadas.' : 'Token guardado · estado: ' + S.dbEstado) : 'Sin token configurado (modo solo local en este móvil).');
+          const btnOk = h('button', {type:'button', class:'btn', onclick: () => {
+            const v = inp.value.trim(); if (!v) return;
+            S.ghToken = v; LS.set('rutina-gh-token', v); inp.value = ''; S.cargadoDb = false; iniciarDb();
+          }}, 'Conectar');
+          const btnDel = S.ghToken ? h('button', {type:'button', class:'btn sec', onclick: () => {
+            S.ghToken = ''; S.db = null; S.cargadoDb = false; S.ghSha = null; LS.del('rutina-gh-token'); estado('local'); render();
+          }}, 'Desconectar') : null;
+          return h('div', {class:'sync-box'}, h('div', {class:'sync-row'}, inp, btnOk, btnDel), msg);
+        })()),
+      h('p', {class:'pie'}, 'Programa ' + PROGRAMA.version + ' · ' + PROGRAMA.fecha + ' · Se revisa cada 1-2 semanas con lo que apuntes aquí.'))
+  );
+}
+function render(){
+  renderTabs();
+  if (esDia(S.vista)) renderDia();
+  else if (S.vista === 'historial') renderHistorial();
+  else renderNotas();
+}
+function irA(v){
+  if (esDia(v) && !diasActivos().includes(v)){
+    S.modo = DIAS_POR_MODO.lesion.includes(v) ? 'lesion' : 'normal';
+    LS.set('rutina-modo', S.modo);
+  }
+  if (!vistasActivas().includes(v)) v = diaPorDefecto();
+  antesDeCambiar();
+  S.vista = v;
+  if (esDia(v)){ S.dia = v; S.fecha = fechaPara(v); cargarSesion(); }
+  if (location.hash !== '#' + v){ try { location.hash = v; } catch (e) {} }
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== S.vista && (vistasActivas().includes(v) || esDia(v))) irA(v); });
+
+recogerTokenDeHash();
+const inicial = location.hash.slice(1);
+irA((vistasActivas().includes(inicial) || esDia(inicial)) ? inicial : diaPorDefecto());
+estado('cargando');
+iniciarDb();
+})();
+</script>
+</body>
+</html>
